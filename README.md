@@ -67,6 +67,8 @@ by default, and exportable as JSON, CSV, or Markdown.
 - **ENABLE FULL RDAP ACCESS** — opt-in runtime permission for registries that
   block cross-origin requests; no broad permission is requested at install.
 - **Theme toggle** — light/dark.
+- **Expand** — `⛶` opens the same interface in a full browser tab for a larger
+  workspace.
 - **Tab status markers** — one navigation row only: a small dot on each tab
   shows loading/ok/empty/error, and “C” marks cached data.
 - **Keyboard tabs** — focus the tab row and use ← / → or Home / End to switch

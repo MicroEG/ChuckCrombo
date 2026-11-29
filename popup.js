@@ -81,6 +81,7 @@ document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
   wireEvents();
+  await markLargeView();
   await applySavedTheme();
   await refreshAccessButton();
 
@@ -134,6 +135,7 @@ function wireEvents() {
   });
 
   $('#theme-btn').addEventListener('click', toggleTheme);
+  $('#expand-btn').addEventListener('click', openLargeView);
   $('#options-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('#config-tomba-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('#subdomain-filter').addEventListener('input', renderSubdomainsFromCache);
@@ -261,6 +263,36 @@ async function toggleTheme() {
   settings.theme = next;
   await setSettings(settings);
   document.documentElement.dataset.theme = next;
+}
+
+async function markLargeView() {
+  try {
+    if (chrome.tabs && chrome.tabs.getCurrent) {
+      const tab = await chrome.tabs.getCurrent();
+      if (tab) document.body.classList.add('in-tab');
+    }
+  } catch {
+    // Normal popup contexts do not resolve a current tab.
+  }
+}
+
+async function openLargeView() {
+  const url = chrome.runtime.getURL('popup.html');
+  try {
+    if (chrome.tabs && chrome.tabs.create) {
+      const current = chrome.tabs.getCurrent ? await chrome.tabs.getCurrent() : null;
+      if (current) {
+        document.body.classList.add('in-tab');
+        return;
+      }
+      await chrome.tabs.create({ url, active: true });
+      try { window.close(); } catch { /* the popup may close itself */ }
+      return;
+    }
+  } catch {
+    // Fall through to a normal browser window for preview/dev use.
+  }
+  window.open(url, '_blank');
 }
 
 async function refreshAccessButton() {

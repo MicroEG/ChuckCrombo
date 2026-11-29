@@ -40,6 +40,7 @@
 * { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; }
+html { background: var(--bg); }
 
 body {
   width: 420px;
@@ -52,6 +53,20 @@ body {
   font-size: 13px;
   line-height: 1.5;
   scrollbar-color: var(--border) var(--bg);
+}
+
+body.in-tab {
+  width: min(100%, 960px);
+  max-height: none;
+  min-height: 100vh;
+  margin: 0 auto;
+  border-right: 3px solid var(--border);
+  border-left: 3px solid var(--border);
+}
+body.in-tab .tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+body.in-tab #expand-btn { display: none; }
+@media (max-width: 720px) {
+  body.in-tab .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 button, input, select {
