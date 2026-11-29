@@ -37,7 +37,14 @@
       <button id="authorize-btn" class="small-btn" type="button">✓ AUTHORIZE THIS DOMAIN</button>
     </div>
 
-    <p id="status" class="status" role="status" aria-live="polite">Ready. Open a website, then investigate.</p>
+    <div class="status-row">
+      <p id="status" class="status" role="status" aria-live="polite">Ready. Open a website, then investigate.</p>
+      <div id="update-chip" class="update-chip" hidden>
+        <span id="update-text">UPDATE CHECK UNAVAILABLE</span>
+        <button id="update-view-btn" class="update-link" type="button" hidden>VIEW ↗</button>
+        <button id="update-retry-btn" class="update-link" type="button" title="Check again" aria-label="Check for updates again">↻</button>
+      </div>
+    </div>
 
     <nav class="tabs" role="tablist" aria-label="Results">
       <button type="button" role="tab" tabindex="0" id="tab-timeline" data-tab="timeline" aria-selected="true" aria-controls="panel-timeline">TIMELINE</button>

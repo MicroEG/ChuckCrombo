@@ -54,6 +54,7 @@ async function load() {
   }
   $('#include-secrets').checked = Boolean(settings.recon.includeSecrets);
   $('#exposure-checks').checked = settings.recon.exposureChecks !== false;
+  $('#check-updates').checked = settings.updateCheck !== false;
   $('#theme-select').value = settings.theme || 'light';
   document.documentElement.dataset.theme = settings.theme || 'light';
 
@@ -107,6 +108,7 @@ async function save(event) {
     includeSecrets: $('#include-secrets').checked,
     exposureChecks: $('#exposure-checks').checked
   };
+  settings.updateCheck = $('#check-updates').checked;
   settings.theme = $('#theme-select').value;
   await setSettings(settings);
   document.documentElement.dataset.theme = settings.theme;

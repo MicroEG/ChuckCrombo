@@ -1,6 +1,7 @@
 import { getInvestigableDomainFromInput } from './lib/domain.js';
 import { buildMarkdown, buildReport } from './lib/report.js';
 import { getSettings, setSettings, takePendingDomain } from './lib/store.js';
+import { checkForUpdate } from './lib/updateCheck.js';
 import { addNote, getWorkspace, removeNote } from './lib/workspace.js';
 
 const SECTION_KEYS = [
@@ -84,6 +85,7 @@ async function init() {
   await applySavedZoom();
   await applySavedTheme();
   await refreshAccessButton();
+  refreshUpdateCheck(false);
 
   const response = await send({ type: 'GET_STATE' });
   if (response.state) {
@@ -138,6 +140,8 @@ function wireEvents() {
   $('#zoom-out-btn').addEventListener('click', () => changeZoom(-0.1));
   $('#zoom-in-btn').addEventListener('click', () => changeZoom(0.1));
   $('#options-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
+  $('#update-view-btn').addEventListener('click', openUpdatePage);
+  $('#update-retry-btn').addEventListener('click', () => refreshUpdateCheck(true));
   $('#config-tomba-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('#subdomain-filter').addEventListener('input', renderSubdomainsFromCache);
   $('#dns-filter').addEventListener('input', renderDnsFromCache);
@@ -298,6 +302,66 @@ async function changeZoom(delta) {
     await setSettings(settings);
   });
   return zoomWrite;
+}
+
+let updateCheckInFlight = false;
+
+async function refreshUpdateCheck(force) {
+  const chip = $('#update-chip');
+  if (!chip) return;
+  let settings;
+  try {
+    settings = await getSettings();
+  } catch {
+    settings = {};
+  }
+  if (settings.updateCheck === false) {
+    chip.hidden = true;
+    return;
+  }
+  if (updateCheckInFlight) return;
+  updateCheckInFlight = true;
+  try {
+    renderUpdateChip(await checkForUpdate({ force: Boolean(force) }));
+  } catch {
+    renderUpdateChip({ status: 'unavailable', checkedAt: new Date().toISOString() });
+  } finally {
+    updateCheckInFlight = false;
+  }
+}
+
+function renderUpdateChip(result) {
+  const chip = $('#update-chip');
+  const text = $('#update-text');
+  const view = $('#update-view-btn');
+  if (!chip || !text || !view || !result || !result.status) return;
+  const version = String(result.remoteVersion || '').replace(/^v/i, '');
+  const labels = {
+    'up-to-date': `UP TO DATE · v${version}`,
+    'update-available': `UPDATE AVAILABLE · v${version}`,
+    'local-ahead': `LOCAL AHEAD · v${version}`,
+    'unavailable': 'UPDATE CHECK UNAVAILABLE'
+  };
+  chip.hidden = false;
+  chip.dataset.state = result.status;
+  text.textContent = labels[result.status] || labels.unavailable;
+  view.hidden = !(result.status === 'update-available' && result.url);
+  view.dataset.url = result.url || '';
+  const source = result.source ? result.source.toUpperCase() : 'GITHUB';
+  const checked = result.checkedAt ? formatDateTime(result.checkedAt) : '';
+  chip.title = `${source}${checked ? ` · checked ${checked}` : ''}`;
+  chip.setAttribute('aria-label', `${text.textContent}${view.hidden ? '' : ' Open release page.'}`);
+}
+
+function openUpdatePage(event) {
+  const url = event && event.currentTarget && event.currentTarget.dataset.url;
+  if (!url) return;
+  try {
+    if (chrome.tabs && chrome.tabs.create) chrome.tabs.create({ url, active: true });
+    else window.open(url, '_blank', 'noopener');
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  }
 }
 
 async function refreshAccessButton() {

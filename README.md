@@ -24,6 +24,7 @@ by default, and exportable as JSON, CSV, or Markdown.
 - [Install on Chrome / Edge](#install-on-chrome--edge-unpacked)
 - [Install on Firefox](#install-on-firefox)
 - [API keys](#api-keys-optional)
+- [Updates](#updates)
 - [Permissions](#permissions)
 - [Scope and active checks](#scope-and-active-checks)
 - [Caching](#caching)
@@ -69,6 +70,8 @@ by default, and exportable as JSON, CSV, or Markdown.
 - **Theme toggle** — light/dark.
 - **Zoom** — `−` / `+` scale the popup from 80% to 150%; the level is saved
   locally.
+- **Update chip** — compares the installed version with GitHub, with `VIEW` for
+  the release page and `↻` for a forced recheck.
 - **Tab status markers** — one navigation row only: a small dot on each tab
   shows loading/ok/empty/error, and “C” marks cached data.
 - **Keyboard tabs** — focus the tab row and use ← / → or Home / End to switch
@@ -99,10 +102,12 @@ lib/report.js             JSON/Markdown report builders with redaction
 lib/scraper.js            Content-script function for on-page email harvesting
 lib/store.js              Settings, session state, cache facade
 lib/cache.js              IndexedDB cache backend
+lib/updateCheck.js        GitHub Release/manifest version comparison
 tools/update-psl.mjs      Optional: regenerate lib/public_suffixes.js
 tools/make_icons.py       Dev-only: render PNG icons from CromboPixel.svg
 CromboPixel.svg           Source mascot used in headers and toolbar icons
 icons/                    Transparent icon-16.png, icon-48.png, icon-128.png
+.github/workflows/        Daily GitHub release/manifest publication monitor
 ```
 
 ## Install on Chrome / Edge (unpacked)
@@ -206,6 +211,23 @@ but anyone with access to this browser profile can read them. The local
 secret-pattern scan is off by default; exposed-file checks are on by default but
 still require domain authorization and a matching active tab.
 
+## Updates
+
+The popup compares the installed `manifest.json` version with GitHub. It uses
+the latest published Release first and falls back to `manifest.json` on `main`,
+so checking works even before the first Release exists. Results are cached for
+24 hours; `↻` forces a fresh check and `VIEW` opens the release page. A failed
+check is retried after 15 minutes and never blocks an investigation.
+
+Only the fixed repository name is requested from `api.github.com`. No domain,
+page content, setting, or user identifier is sent. Disable the chip in Options
+if you prefer no automatic checks.
+
+A daily GitHub Actions workflow also watches for publication drift: if the
+latest Release and `manifest.json` disagree, it opens or updates a single
+maintenance Issue. That workflow monitors the repository, not individual
+installed copies; the in-popup chip performs the local comparison.
+
 ## Permissions
 
 - `activeTab` + `scripting` — inject the email scraper and active-tab recon only
@@ -304,11 +326,14 @@ This downloads the latest list from publicsuffix.org and rewrites
 - Free-tier rate limits apply to Tomba, WhoisFreaks, CertSpotter and keyed intel
   providers. Failed requests are retried once with backoff; 401/403/404 are
   never retried for passive providers.
+- GitHub's unauthenticated API allows 60 requests/hour per IP. The 24-hour
+  update-cache keeps normal popup use well below that limit.
 
 ## Privacy
 
-Nothing is sent until **INVESTIGATE** is pressed. The investigated domain goes
-to the selected public OSINT providers (RDAP servers, Internet Archive,
+Apart from the optional version check described above, nothing is sent until
+**INVESTIGATE** is pressed. The investigated domain goes to the selected public
+OSINT providers (RDAP servers, Internet Archive,
 certificate transparency logs, DNS-over-HTTPS resolvers, and optionally Tomba /
 WhoisFreaks). With explicit opt-in, the domain or harvested emails also go to
 the selected threat-intel or leak-intel provider (GitHub code search, HIBP

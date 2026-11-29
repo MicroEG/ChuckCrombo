@@ -1,0 +1,147 @@
+name: Update check
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: chuckcrombo-update-check
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check published versions
+        id: versions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          semver() {
+            printf '%s' "${1:-}" | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true
+          }
+
+          release_version=""
+          release_url=""
+          if release_json="$(gh api "repos/${REPO}/releases/latest" 2>/dev/null)"; then
+            tag="$(printf '%s' "$release_json" | jq -r '.tag_name // empty')"
+            release_version="$(semver "$tag")"
+            release_url="$(printf '%s' "$release_json" | jq -r '.html_url // empty')"
+          fi
+
+          manifest_version=""
+          manifest_url=""
+          if manifest_response="$(gh api "repos/${REPO}/contents/manifest.json?ref=main" 2>/dev/null)"; then
+            raw_version="$(printf '%s' "$manifest_response" | jq -r '.content' | base64 -d | jq -r '.version // empty')"
+            manifest_version="$(semver "$raw_version")"
+            manifest_url="$(printf '%s' "$manifest_response" | jq -r '.html_url // empty')"
+          fi
+
+          if [[ -z "$release_version" && -z "$manifest_version" ]]; then
+            state="unavailable"
+          elif [[ -z "$release_version" ]]; then
+            state="missing-release"
+          elif [[ -z "$manifest_version" ]]; then
+            state="missing-manifest"
+          elif [[ "$release_version" == "$manifest_version" ]]; then
+            state="ok"
+          else
+            newest="$(printf '%s\n%s\n' "$release_version" "$manifest_version" | sort -V | tail -n 1)"
+            if [[ "$newest" == "$manifest_version" ]]; then
+              state="release-behind"
+            else
+              state="manifest-behind"
+            fi
+          fi
+
+          {
+            echo "state=$state"
+            echo "release=$release_version"
+            echo "manifest=$manifest_version"
+            echo "release_url=$release_url"
+            echo "manifest_url=$manifest_url"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Summarize
+        shell: bash
+        env:
+          STATE: ${{ steps.versions.outputs.state }}
+          RELEASE: ${{ steps.versions.outputs.release }}
+          MANIFEST: ${{ steps.versions.outputs.manifest }}
+        run: |
+          {
+            echo "### ChuckCrombo update check"
+            echo "- State: \`$STATE\`"
+            echo "- Latest release: ${RELEASE:-none}"
+            echo "- Manifest on main: ${MANIFEST:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sync maintenance issue
+        if: steps.versions.outputs.state != 'unavailable'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STATE: ${{ steps.versions.outputs.state }}
+          RELEASE: ${{ steps.versions.outputs.release }}
+          MANIFEST: ${{ steps.versions.outputs.manifest }}
+          RELEASE_URL: ${{ steps.versions.outputs.release_url }}
+          MANIFEST_URL: ${{ steps.versions.outputs.manifest_url }}
+        run: |
+          set -euo pipefail
+
+          title='[Update Check] ChuckCrombo version drift'
+          query='in:title "[Update Check] ChuckCrombo version drift"'
+          existing="$(gh issue list --repo "$REPO" --state open --search "$query" --json number --jq '.[0].number // empty')"
+
+          if [[ "$STATE" == "ok" ]]; then
+            if [[ -n "$existing" ]]; then
+              gh issue close "$existing" --repo "$REPO" --comment "Versions match again (v$MANIFEST)." || true
+            fi
+            exit 0
+          fi
+
+          case "$STATE" in
+            missing-release)
+              summary="v$MANIFEST is published in manifest.json but has no GitHub Release."
+              ;;
+            missing-manifest)
+              summary="The latest Release is v$RELEASE but manifest.json on main has no version."
+              ;;
+            release-behind)
+              summary="manifest.json is v$MANIFEST while the latest Release is v$RELEASE."
+              ;;
+            manifest-behind)
+              summary="The latest Release is v$RELEASE while manifest.json on main is v$MANIFEST."
+              ;;
+            *)
+              summary="Version information could not be compared."
+              ;;
+          esac
+
+          body="$(cat <<EOF
+          Automated check: \`$STATE\`.
+
+          $summary
+
+          - Release: ${RELEASE:-none} ${RELEASE_URL:+($RELEASE_URL)}
+          - Manifest: ${MANIFEST:-none} ${MANIFEST_URL:+($MANIFEST_URL)}
+
+          This issue is maintained by \`.github/workflows/update-check.yml\`.
+          EOF
+          )"
+
+          if [[ -n "$existing" ]]; then
+            gh issue edit "$existing" --repo "$REPO" --title "$title" --body "$body"
+          else
+            gh issue create --repo "$REPO" --title "$title" --body "$body"
+          fi
