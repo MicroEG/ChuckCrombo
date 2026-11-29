@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
   wireEvents();
-  await markLargeView();
+  await applySavedZoom();
   await applySavedTheme();
   await refreshAccessButton();
 
@@ -135,7 +135,8 @@ function wireEvents() {
   });
 
   $('#theme-btn').addEventListener('click', toggleTheme);
-  $('#expand-btn').addEventListener('click', openLargeView);
+  $('#zoom-out-btn').addEventListener('click', () => changeZoom(-0.1));
+  $('#zoom-in-btn').addEventListener('click', () => changeZoom(0.1));
   $('#options-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('#config-tomba-btn').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('#subdomain-filter').addEventListener('input', renderSubdomainsFromCache);
@@ -265,34 +266,38 @@ async function toggleTheme() {
   document.documentElement.dataset.theme = next;
 }
 
-async function markLargeView() {
-  try {
-    if (chrome.tabs && chrome.tabs.getCurrent) {
-      const tab = await chrome.tabs.getCurrent();
-      if (tab) document.body.classList.add('in-tab');
-    }
-  } catch {
-    // Normal popup contexts do not resolve a current tab.
-  }
+const ZOOM_MIN = 0.8;
+const ZOOM_MAX = 1.5;
+let currentZoom = 1;
+let zoomWrite = Promise.resolve();
+
+function applyZoom(value) {
+  const zoom = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) * 10) / 10;
+  currentZoom = zoom;
+  document.documentElement.style.zoom = String(zoom);
+  const label = `${Math.round(zoom * 100)}%`;
+  const plus = $('#zoom-in-btn');
+  const minus = $('#zoom-out-btn');
+  if (plus) plus.title = `Zoom in (${label})`;
+  if (minus) minus.title = `Zoom out (${label})`;
+  return zoom;
 }
 
-async function openLargeView() {
-  const url = chrome.runtime.getURL('popup.html');
-  try {
-    if (chrome.tabs && chrome.tabs.create) {
-      const current = chrome.tabs.getCurrent ? await chrome.tabs.getCurrent() : null;
-      if (current) {
-        document.body.classList.add('in-tab');
-        return;
-      }
-      await chrome.tabs.create({ url, active: true });
-      try { window.close(); } catch { /* the popup may close itself */ }
-      return;
-    }
-  } catch {
-    // Fall through to a normal browser window for preview/dev use.
-  }
-  window.open(url, '_blank');
+async function applySavedZoom() {
+  const settings = await getSettings();
+  const zoom = Number(settings.zoom);
+  applyZoom(Number.isFinite(zoom) && zoom > 0 ? zoom : 1);
+}
+
+async function changeZoom(delta) {
+  const next = applyZoom(currentZoom + delta);
+  // Serialize writes so rapid clicks cannot overwrite each other.
+  zoomWrite = zoomWrite.then(async () => {
+    const settings = await getSettings();
+    settings.zoom = next;
+    await setSettings(settings);
+  });
+  return zoomWrite;
 }
 
 async function refreshAccessButton() {
