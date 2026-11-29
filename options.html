@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChuckCrombo — Options</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="options-page">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="CromboPixel.svg" alt="CromboPixel mascot" width="44" height="44">
+      <div class="brand-text">
+        <strong>CHUCK<span>CROMBO</span></strong>
+        <span class="domain-label">OPTIONS / API KEYS</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="options-main">
+    <div class="callout">
+      <strong>NO KEY REQUIRED.</strong> All passive OSINT and authorized-tab recon work without
+      an account. Keys below are optional upgrades; each keyed provider also needs its opt-in box.
+    </div>
+
+    <form id="settings-form">
+      <fieldset class="option-block">
+        <legend>01 / TOMBA.IO — EMAIL ENRICHMENT</legend>
+        <p class="hint">Free tier: 25 searches/month. Requires both a key and a secret.
+          <a href="https://tomba.io/api" target="_blank" rel="noreferrer">Get keys ↗</a>
+        </p>
+
+        <label for="tomba-key">API KEY</label>
+        <div class="field-row">
+          <input id="tomba-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key here">
+          <button class="small-btn" type="button" data-toggle="tomba-key">SHOW</button>
+        </div>
+
+        <label for="tomba-secret">API SECRET</label>
+        <div class="field-row">
+          <input id="tomba-secret" type="password" autocomplete="off" spellcheck="false" placeholder="paste your secret here">
+          <button class="small-btn" type="button" data-toggle="tomba-secret">SHOW</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="option-block">
+        <legend>02 / WHOISFREAKS — RDAP FALLBACK</legend>
+        <p class="hint">Free tier: 500 credits. Used only when RDAP.org and the IANA bootstrap
+          lookup cannot return registration dates.
+          <a href="https://whoisfreaks.com/products/whois-api" target="_blank" rel="noreferrer">Get a key ↗</a>
+        </p>
+
+        <label for="whoisfreaks-key">API KEY</label>
+        <div class="field-row">
+          <input id="whoisfreaks-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+          <button class="small-btn" type="button" data-toggle="whoisfreaks-key">SHOW</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="option-block">
+        <legend>03 / OPTIONAL THREAT INTEL</legend>
+        <p class="hint">Keys are stored locally. A key alone never enables a provider: tick its
+          opt-in box as well. Quotas vary by provider and are cached for 12–24 hours.</p>
+
+        <div class="provider-group">
+          <h3>VIRUSTOTAL — DOMAIN REPUTATION</h3>
+          <label class="check-row"><input id="enable-vt" type="checkbox"> ENABLE VIRUSTOTAL</label>
+          <label for="vt-key">API KEY</label>
+          <div class="field-row">
+            <input id="vt-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+            <button class="small-btn" type="button" data-toggle="vt-key">SHOW</button>
+          </div>
+        </div>
+
+        <div class="provider-group">
+          <h3>URLSCAN.IO — SCAN HISTORY</h3>
+          <label class="check-row"><input id="enable-urlscan" type="checkbox"> ENABLE URLSCAN.IO</label>
+          <label for="urlscan-key">API KEY</label>
+          <div class="field-row">
+            <input id="urlscan-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+            <button class="small-btn" type="button" data-toggle="urlscan-key">SHOW</button>
+          </div>
+        </div>
+
+        <div class="provider-group">
+          <h3>ALIENVAULT OTX — PULSES</h3>
+          <label class="check-row"><input id="enable-otx" type="checkbox"> ENABLE OTX</label>
+          <label for="otx-key">API KEY</label>
+          <div class="field-row">
+            <input id="otx-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+            <button class="small-btn" type="button" data-toggle="otx-key">SHOW</button>
+          </div>
+        </div>
+
+        <div class="provider-group">
+          <h3>SECURITYTRAILS — PASSIVE DNS</h3>
+          <label class="check-row"><input id="enable-st" type="checkbox"> ENABLE SECURITYTRAILS</label>
+          <label for="st-key">API KEY</label>
+          <div class="field-row">
+            <input id="st-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+            <button class="small-btn" type="button" data-toggle="st-key">SHOW</button>
+          </div>
+        </div>
+
+        <div class="provider-group">
+          <h3>GREYNOISE — OBSERVED IP CONTEXT</h3>
+          <label class="check-row"><input id="enable-gn" type="checkbox"> ENABLE GREYNOISE</label>
+          <label for="gn-key">API KEY</label>
+          <div class="field-row">
+            <input id="gn-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+            <button class="small-btn" type="button" data-toggle="gn-key">SHOW</button>
+          </div>
+        </div>
+
+        <div class="provider-group">
+          <h3>HAVE I BEEN PWNED — BREACH INTEL</h3>
+          <p class="hint">Domain search only works for a domain verified in your HIBP account.</p>
+          <label class="check-row"><input id="enable-hibp" type="checkbox"> ENABLE EMAIL BREACH LOOKUP</label>
+          <label class="check-row"><input id="enable-hibp-domain" type="checkbox"> ENABLE DOMAIN BREACH SEARCH</label>
+          <label class="check-row"><input id="consent-hibp" type="checkbox"> I CONSENT TO SEND DOMAIN / HARVESTED EMAILS TO HIBP</label>
+          <label for="hibp-key">API KEY</label>
+          <div class="field-row">
+            <input id="hibp-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+            <button class="small-btn" type="button" data-toggle="hibp-key">SHOW</button>
+          </div>
+        </div>
+
+        <div class="provider-group">
+          <h3>GITHUB — PUBLIC CODE SEARCH</h3>
+          <label class="check-row"><input id="enable-github" type="checkbox"> ENABLE LEAK HINT SEARCH</label>
+          <label for="github-key">PERSONAL ACCESS TOKEN</label>
+          <div class="field-row">
+            <input id="github-key" type="password" autocomplete="off" spellcheck="false" placeholder="optional">
+            <button class="small-btn" type="button" data-toggle="github-key">SHOW</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="option-block">
+        <legend>04 / ACTIVE-TAB RECON</legend>
+        <p class="hint">Secret-pattern matching reads the authorized page source locally. Values
+          are redacted by default and are never cached or exported unredacted. Exposed-file checks
+          use a six-path same-origin allowlist and never scan or crawl beyond that list.</p>
+        <label class="check-row"><input id="include-secrets" type="checkbox"> ENABLE LOCAL SECRET-PATTERN SCAN</label>
+        <label class="check-row"><input id="exposure-checks" type="checkbox"> ENABLE AUTHORIZED EXPOSED-FILE CHECKS</label>
+      </fieldset>
+
+      <fieldset class="option-block">
+        <legend>05 / APPEARANCE</legend>
+        <label for="theme-select">POPUP THEME</label>
+        <select id="theme-select">
+          <option value="light">BRUTAL LIGHT</option>
+          <option value="dark">BRUTAL DARK</option>
+        </select>
+      </fieldset>
+
+      <div class="form-actions">
+        <button id="save-btn" class="action-btn" type="submit">💾 SAVE SETTINGS</button>
+        <button id="clear-btn" class="action-btn secondary" type="button">✕ CLEAR KEYS</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="callout small">
+      Keys are stored in this browser profile with <code>chrome.storage.local</code>. They are never
+      synced, logged, or sent anywhere except to their own API host. Other people using this
+      browser can read them.
+    </div>
+  </main>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

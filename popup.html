@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChuckCrombo — Domain Investigator</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="CromboPixel.svg" alt="CromboPixel mascot" width="44" height="44">
+      <div class="brand-text">
+        <strong>CHUCK<span>CROMBO</span></strong>
+        <span id="domain-label" class="domain-label">NO DOMAIN YET</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="theme-btn" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">◐</button>
+      <button id="options-btn" class="icon-btn" type="button" title="Options and API keys" aria-label="Options">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <input id="domain-input" class="domain-input" type="text" spellcheck="false" autocomplete="off"
+           placeholder="DOMAIN (BLANK = ACTIVE TAB)" aria-label="Domain to investigate">
+
+    <button id="investigate-btn" class="investigate-btn" type="button">
+      <span id="investigate-label">▶ INVESTIGATE</span>
+      <span id="investigate-spinner" class="spinner" hidden></span>
+    </button>
+
+    <div id="scope-banner" class="scope-banner passive">
+      <span id="scope-label" class="scope-label">PASSIVE OSINT ONLY</span>
+      <button id="authorize-btn" class="small-btn" type="button">✓ AUTHORIZE THIS DOMAIN</button>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite">Ready. Open a website, then investigate.</p>
+
+    <nav class="tabs" role="tablist" aria-label="Results">
+      <button type="button" role="tab" tabindex="0" id="tab-timeline" data-tab="timeline" aria-selected="true" aria-controls="panel-timeline">TIMELINE</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-emails" data-tab="emails" aria-selected="false" aria-controls="panel-emails">EMAILS</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-subdomains" data-tab="subdomains" aria-selected="false" aria-controls="panel-subdomains">SUBDOMAINS</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-dns" data-tab="dns" aria-selected="false" aria-controls="panel-dns">DNS</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-recon" data-tab="recon" aria-selected="false" aria-controls="panel-recon">RECON</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-tech" data-tab="tech" aria-selected="false" aria-controls="panel-tech">TECH STACK</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-intel" data-tab="intel" aria-selected="false" aria-controls="panel-intel">INTEL</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-leaks" data-tab="leaks" aria-selected="false" aria-controls="panel-leaks">LEAKS</button>
+      <button type="button" role="tab" tabindex="-1" id="tab-findings" data-tab="findings" aria-selected="false" aria-controls="panel-findings">FINDINGS</button>
+    </nav>
+
+    <section id="panel-timeline" class="panel" role="tabpanel" aria-labelledby="tab-timeline" data-panel="timeline">
+      <div class="panel-head">
+        <span class="source-tag" data-source="timeline">SOURCE: —</span>
+        <button class="small-btn" type="button" data-retry="timeline">↻ RETRY</button>
+      </div>
+      <div class="panel-body" data-body="timeline"></div>
+    </section>
+
+    <section id="panel-emails" class="panel" role="tabpanel" aria-labelledby="tab-emails" data-panel="emails" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="emails">SOURCE: —</span>
+        <div class="head-actions">
+          <button id="config-tomba-btn" class="small-btn link-btn" type="button">+ TOMBA KEY</button>
+          <button class="small-btn" type="button" data-retry="emails">↻ RETRY</button>
+        </div>
+      </div>
+      <div class="panel-body" data-body="emails"></div>
+    </section>
+
+    <section id="panel-subdomains" class="panel" role="tabpanel" aria-labelledby="tab-subdomains" data-panel="subdomains" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="subdomains">SOURCE: —</span>
+        <div class="head-actions">
+          <button id="copy-all-subdomains-btn" class="small-btn" type="button">⧉ COPY ALL</button>
+          <button class="small-btn" type="button" data-retry="subdomains">↻ RETRY</button>
+        </div>
+      </div>
+      <input id="subdomain-filter" class="filter-input" type="search" placeholder="FILTER SUBDOMAINS..." aria-label="Filter subdomains" hidden>
+      <div class="panel-body" data-body="subdomains"></div>
+    </section>
+
+    <section id="panel-dns" class="panel" role="tabpanel" aria-labelledby="tab-dns" data-panel="dns" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="dns">SOURCE: —</span>
+        <div class="head-actions">
+          <button id="copy-all-dns-btn" class="small-btn" type="button">⧉ COPY ALL</button>
+          <button class="small-btn" type="button" data-retry="dns">↻ RETRY</button>
+        </div>
+      </div>
+      <input id="dns-filter" class="filter-input" type="search" placeholder="FILTER DNS..." aria-label="Filter DNS records" hidden>
+      <div class="panel-body" data-body="dns"></div>
+    </section>
+
+    <section id="panel-recon" class="panel" role="tabpanel" aria-labelledby="tab-recon" data-panel="recon" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="recon">SOURCE: —</span>
+        <div class="head-actions">
+          <button id="reveal-secrets-btn" class="small-btn link-btn" type="button" hidden>REVEAL</button>
+          <button id="copy-all-recon-btn" class="small-btn" type="button">⧉ COPY ALL</button>
+          <button class="small-btn" type="button" data-retry="recon">↻ RETRY</button>
+        </div>
+      </div>
+      <div class="panel-body" data-body="recon"></div>
+    </section>
+
+    <section id="panel-tech" class="panel" role="tabpanel" aria-labelledby="tab-tech" data-panel="tech" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="tech">SOURCE: —</span>
+        <div class="head-actions">
+          <button id="copy-all-tech-btn" class="small-btn" type="button">⧉ COPY ALL</button>
+          <button class="small-btn" type="button" data-retry="tech">↻ RECHECK</button>
+        </div>
+      </div>
+      <div class="panel-body" data-body="tech"></div>
+    </section>
+
+    <section id="panel-intel" class="panel" role="tabpanel" aria-labelledby="tab-intel" data-panel="intel" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="intel">SOURCE: —</span>
+        <button class="small-btn" type="button" data-retry="intel">↻ RETRY</button>
+      </div>
+      <div class="panel-body" data-body="intel"></div>
+    </section>
+
+    <section id="panel-leaks" class="panel" role="tabpanel" aria-labelledby="tab-leaks" data-panel="leaks" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="leaks">SOURCE: —</span>
+        <div class="head-actions">
+          <button id="reveal-leaks-btn" class="small-btn link-btn" type="button" hidden>REVEAL</button>
+          <button id="copy-all-leaks-btn" class="small-btn" type="button">⧉ COPY ALL</button>
+          <button class="small-btn" type="button" data-retry="leaks">↻ RECHECK</button>
+        </div>
+      </div>
+      <input id="leak-filter" class="filter-input" type="search" placeholder="FILTER LEAKS..." aria-label="Filter leak indicators" hidden>
+      <div class="panel-body" data-body="leaks"></div>
+    </section>
+
+    <section id="panel-findings" class="panel" role="tabpanel" aria-labelledby="tab-findings" data-panel="findings" hidden>
+      <div class="panel-head">
+        <span class="source-tag" data-source="findings">SOURCE: —</span>
+        <div class="head-actions">
+          <button id="copy-all-findings-btn" class="small-btn" type="button">⧉ COPY ALL</button>
+          <button class="small-btn" type="button" data-retry="findings">↻ REBUILD</button>
+        </div>
+      </div>
+      <div class="panel-body" data-body="findings"></div>
+      <div class="notes-box">
+        <div class="card-title">WORKSPACE NOTES (LOCAL ONLY)</div>
+        <div class="note-row">
+          <input id="note-input" type="text" placeholder="ADD A NOTE..." aria-label="Workspace note">
+          <select id="note-tag-select" aria-label="Note tag">
+            <option value="">NO TAG</option>
+            <option value="confirmed">CONFIRMED</option>
+            <option value="false-positive">FALSE POSITIVE</option>
+            <option value="follow-up">FOLLOW-UP</option>
+            <option value="out-of-scope">OUT OF SCOPE</option>
+          </select>
+        </div>
+        <button id="add-note-btn" class="small-btn" type="button">+ ADD NOTE</button>
+        <div id="notes-host" class="notes-host"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-sources">SOURCES: RDAP · WAYBACK · CT LOGS · DNS-OHTTPS · AUTHORIZED TAB · HIBP / GITHUB / THREAT INTEL (OPTIONAL)</div>
+    <div class="footer-actions">
+      <button id="export-json-btn" class="small-btn" type="button">↓ JSON</button>
+      <button id="export-csv-btn" class="small-btn" type="button">↓ CSV</button>
+      <button id="export-md-btn" class="small-btn" type="button">↓ MD</button>
+      <button id="full-access-btn" class="small-btn link-btn" type="button" hidden>ENABLE FULL RDAP ACCESS</button>
+    </div>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

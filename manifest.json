@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "ChuckCrombo — Domain Investigator",
+  "version": "1.4.0",
+  "description": "Passive OSINT, authorized-tab recon, local technology detection and leak checks: registration, DNS hardening, emails, certificate transparency, Wayback, headers, exposed secrets/files, findings and optional threat intel.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus",
+    "downloads",
+    "cookies"
+  ],
+  "host_permissions": [
+    "https://rdap.org/*",
+    "https://data.iana.org/*",
+    "https://api.certspotter.com/*",
+    "https://crt.sh/*",
+    "https://api.tomba.io/*",
+    "https://api.whoisfreaks.com/*",
+    "https://dns.google/*",
+    "https://cloudflare-dns.com/*",
+    "https://archive.org/*",
+    "https://web.archive.org/*",
+    "https://www.virustotal.com/*",
+    "https://urlscan.io/*",
+    "https://otx.alienvault.com/*",
+    "https://haveibeenpwned.com/*",
+    "https://api.securitytrails.com/*",
+    "https://api.greynoise.io/*",
+    "https://api.github.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+I"
+      },
+      "description": "Open ChuckCrombo"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chuckcrombo@chuckcrombo.local",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["browsingActivity"]
+      }
+    }
+  }
+}
