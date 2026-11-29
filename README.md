@@ -70,8 +70,8 @@ by default, and exportable as JSON, CSV, or Markdown.
 - **Theme toggle** — light/dark.
 - **Zoom** — `−` / `+` scale the popup from 80% to 150%; the level is saved
   locally.
-- **Update chip** — compares the installed version with GitHub, with `VIEW` for
-  the release page and `↻` for a forced recheck.
+- **Update chip** — the popup footer shows the installed version and compares it
+  with GitHub, with `VIEW` for the release page and `↻` for a forced recheck.
 - **Tab status markers** — one navigation row only: a small dot on each tab
   shows loading/ok/empty/error, and “C” marks cached data.
 - **Keyboard tabs** — focus the tab row and use ← / → or Home / End to switch
@@ -213,8 +213,8 @@ still require domain authorization and a matching active tab.
 
 ## Updates
 
-The popup compares the installed `manifest.json` version with GitHub. It uses
-the latest published Release first and falls back to `manifest.json` on `main`,
+The popup footer shows the installed version and compares it with GitHub. It
+uses the latest published Release first and falls back to `manifest.json` on `main`,
 so checking works even before the first Release exists. Results are cached for
 24 hours; `↻` forces a fresh check and `VIEW` opens the release page. A failed
 check is retried after 15 minutes and never blocks an investigation.

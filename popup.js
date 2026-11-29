@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
   wireEvents();
+  applyVersionLabel();
   await applySavedZoom();
   await applySavedTheme();
   await refreshAccessButton();
@@ -302,6 +303,15 @@ async function changeZoom(delta) {
     await setSettings(settings);
   });
   return zoomWrite;
+}
+
+function applyVersionLabel() {
+  const label = $('#version-label');
+  if (!label) return;
+  const version = chrome.runtime && chrome.runtime.getManifest
+    ? chrome.runtime.getManifest().version
+    : '';
+  if (version) label.textContent = `v${String(version).replace(/^v/i, '')}`;
 }
 
 let updateCheckInFlight = false;
